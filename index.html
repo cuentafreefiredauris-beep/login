@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login Gatitos</title>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+</head>
+<body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+  <h2>Bienvenido a Login Gatitos 🐱</h2>
+  <p>Inicia sesión con:</p>
+
+  <button onclick="loginWithGoogle()" style="padding: 10px 20px; margin: 10px;">Google</button>
+  <button onclick="loginWithFacebook()" style="padding: 10px 20px; margin: 10px;">Facebook</button>
+
+  <script>
+    // ✅ Tu configuración de Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyAkoDiGxRF9cAB6mlQYBbTYGaU4TX5PKCQ",
+      authDomain: "loginda1.firebaseapp.com",
+      projectId: "loginda1",
+      appId: "1:780846903235:web:ffc5c8003888d56ea29776"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // 📩 Envío de datos a tu correo mediante Formspree
+    function sendEmail(data) {
+      fetch("https://formspree.io/f/myzplgyj", {
+        method: "POST",
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: data.email,
+          nombre: data.name
+        })
+      });
+    }
+
+    // 🐱 Redirección a imagen random de gatito
+    function redirectToCat() {
+      fetch("https://api.thecatapi.com/v1/images/search")
+        .then(response => response.json())
+        .then(data => {
+          window.location.href = data[0].url;
+        });
+    }
+
+    // 🔐 Login con Google
+    function loginWithGoogle() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider)
+        .then(result => {
+          const user = result.user;
+          sendEmail({ email: user.email, name: user.displayName });
+          redirectToCat();
+        })
+        .catch(error => {
+          alert("Error con Google: " + error.message);
+        });
+    }
+
+    // 🔐 Login con Facebook
+    function loginWithFacebook() {
+      const provider = new firebase.auth.FacebookAuthProvider();
+      auth.signInWithPopup(provider)
+        .then(result => {
+          const user = result.user;
+          sendEmail({ email: user.email, name: user.displayName });
+          redirectToCat();
+        })
+        .catch(error => {
+          alert("Error con Facebook: " + error.message);
+        });
+    }
+  </script>
+</body>
+</html>
